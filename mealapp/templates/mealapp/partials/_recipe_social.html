@@ -1,0 +1,29 @@
+{# mealapp/templates/mealapp/partials/_recipe_social.html #}
+
+{% with count=recipe.likes.count comment_count=recipe.comments.count %}
+  <div class="d-flex justify-content-between align-items-center small text-muted mb-1">
+
+    {# --- LIKE COUNT --- #}
+    {% if count %}
+      <span>❤️ {{ count }} like{{ count|pluralize }}</span>
+    {% else %}
+      <span>❤️ Be the first to like this</span>
+    {% endif %}
+
+    {# --- COMMENT LINK / BADGE --- #}
+    {% if comment_count %}
+      <a href="{% url 'recipe_detail' recipe.id %}#comments"
+         class="text-decoration-none text-secondary">
+        View comments ({{ comment_count }})
+      </a>
+    {% endif %}
+  </div>
+{% endwith %}
+
+{# --- SHOW TEXT SNIPPET ONLY ON LANDING PAGE --- #}
+{% if show_snippet and recipe.comments.first %}
+  <p class="small fst-italic text-muted mb-2">
+    “{{ recipe.comments.first.text|truncatewords:12 }}”
+    — {{ recipe.comments.first.user.username }}
+  </p>
+{% endif %}

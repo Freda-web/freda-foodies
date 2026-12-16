@@ -1,0 +1,116 @@
+{% extends "mealapp/base.html" %}
+{% load static %}
+
+{% block title %}Register | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-4 text-center bg-dark text-light">
+  <div class="container py-4">
+    <h1 class="display-5 fw-bold">Join Freda’s Foodies</h1>
+    <p class="lead mb-0">Create your account and start your global culinary journey today.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 600px;">
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-body p-4">
+      <h3 class="mb-4 text-center fw-bold text-gold">Create Your Account</h3>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+         {% if form.errors %}
+  <div class="alert alert-danger">
+    <strong>Please fix the errors below:</strong>
+    <ul class="mb-0">
+      {% for field in form %}
+        {% for error in field.errors %}
+          <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+        {% endfor %}
+      {% endfor %}
+      {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label class="form-label">First Name</label>
+            {{ form.first_name }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Last Name</label>
+            {{ form.last_name }}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Username</label>
+            {{ form.username }}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Email Address</label>
+            {{ form.email }}
+            <div class="form-text">Use a valid email like <code>name@example.com</code>.</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Password</label>
+            {{ form.password1 }}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Confirm Password</label>
+            {{ form.password2 }}
+          </div>
+
+        </div>
+
+        <div class="d-grid mt-4">
+          <button type="submit" class="btn btn-gold btn-lg rounded-pill fw-semibold">
+            Create account
+          </button>
+        </div>
+      </form>
+
+      <hr class="my-4" />
+
+      <p class="text-center mb-0">
+        Already have an account?
+        <a href="{% url 'login' %}" class="text-gold fw-semibold text-decoration-none">Login here</a>
+      </p>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  input {
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 0.6rem;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #d4af37;
+    box-shadow: 0 0 0 0.15rem rgba(212,175,55,0.25);
+  }
+</style>
+{% endblock %}

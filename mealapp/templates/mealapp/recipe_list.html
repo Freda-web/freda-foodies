@@ -1,0 +1,195 @@
+{% extends "mealapp/base.html" %}
+{% load static %}
+
+{% block title %}Browse Recipes | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-4 text-center bg-dark text-light">
+  <div class="container py-4">
+    <h1 class="display-5 fw-bold">
+      {% if from_profile %}
+        Just for you
+      {% else %}
+        Browse Recipes
+      {% endif %}
+    </h1>
+    <p class="lead mb-0">
+      {% if from_profile %}
+        Recipes tailored to your saved preferences and dietary goals.
+      {% else %}
+        Explore intercontinental meals from around the world.
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  {% if not from_profile %}
+  <!-- Search & Filters -->
+  <form method="get" action="{% url 'recipe_list' %}" class="mb-4">
+    <div class="row g-3 align-items-center">
+
+      <div class="col-12 col-md-6">
+        {% if form %}
+          {{ form.q }}
+        {% else %}
+          <input type="text" name="q" class="form-control"
+                 placeholder="What are you craving today?"
+                 value="{{ request.GET.q }}">
+        {% endif %}
+      </div>
+
+      <div class="col-6 col-md-3">
+        {% if request.user.is_authenticated %}
+          <button type="submit" class="btn btn-primary w-100">Search</button>
+        {% else %}
+          <a href="{% url 'login' %}?next={% url 'recipe_list' %}"
+             class="btn btn-primary w-100">Search</a>
+          <small class="text-muted d-block mt-1">
+            Log in to search by ingredient or cuisine.
+          </small>
+        {% endif %}
+      </div>
+
+      <div class="col-6 col-md-3 text-md-end">
+        <a href="{% url 'recipe_list' %}" class="btn btn-outline-secondary w-100">
+          Clear
+        </a>
+      </div>
+
+    </div>
+  </form>
+  {% endif %}
+
+  <!-- RESULTS -->
+  {% if recipes %}
+    <div class="row g-4">
+
+      {% for recipe in recipes %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+
+          {% if recipe.image_url %}
+            <img src="{{ recipe.image_url }}" class="card-img-top"
+                 alt="{{ recipe.smart_title }}"
+                 style="object-fit: cover; height: 230px;">
+          {% elif recipe.cuisine %}
+            <img src="https://source.unsplash.com/featured/?{{ recipe.cuisine.name }}-food,meal"
+                 class="card-img-top"
+                 alt="{{ recipe.cuisine.name }} food"
+                 style="object-fit: cover; height: 230px;">
+          {% else %}
+            <img src="https://source.unsplash.com/featured/?food,meal"
+                 class="card-img-top"
+                 alt="Food placeholder"
+                 style="object-fit: cover; height: 230px;">
+          {% endif %}
+
+          <div class="card-body d-flex flex-column">
+
+            <h5 class="card-title mb-1">{{ recipe.smart_title }}</h5>
+
+            <p class="text-muted mb-2 small">
+              {{ recipe.cuisine.name|default:"International" }}
+              {% if recipe.calories %}
+                · approx. {{ recipe.calories }} kcal
+              {% endif %}
+            </p>
+
+            {#  AVG RATING ON CARD #}
+            {% if recipe.avg_rating %}
+              <p class="small mb-2">⭐ {{ recipe.avg_rating|floatformat:1 }} / 5</p>
+            {% else %}
+              <p class="small text-muted mb-2">No ratings yet</p>
+            {% endif %}
+
+            {% if request.user.is_authenticated and recipe.has_user_allergen %}
+              <p class="small text-danger mb-2">
+                ⚠ Contains your allergens:
+                {% for ag in recipe.user_allergen_matches %}
+                  <span class="badge bg-danger-subtle text-danger border rounded-pill me-1">
+                    {{ ag.name }}
+                  </span>
+                {% endfor %}
+              </p>
+            {% endif %}
+
+            {% if recipe.summary %}
+              <p class="card-text small text-muted mb-3">
+                {{ recipe.summary|truncatechars:140 }}
+              </p>
+            {% endif %}
+
+            <div class="mb-2">
+              {% include "mealapp/partials/_recipe_social.html" with recipe=recipe %}
+            </div>
+
+            <div class="mt-auto">
+              <a href="{% url 'recipe_detail' recipe.id %}"
+                 class="btn btn-outline-primary w-100">
+                View Details
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav aria-label="Pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a>
+            </li>
+          {% endif %}
+          <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }}</span>
+          </li>
+          {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+
+  {% else %}
+    {% if no_results %}
+      <div class="alert alert-info text-center my-5 rounded-4">
+        <h5 class="fw-bold mb-2">More recipes coming soon 🍽️</h5>
+
+        {% if from_profile %}
+          <p class="mb-1">
+            We couldn’t find meals that match <strong>all</strong> your saved preferences right now.
+          </p>
+        {% else %}
+          <p class="mb-1">
+            We couldn’t find recipes matching your filters.
+          </p>
+        {% endif %}
+
+        {% if selected_region %}
+          <p class="text-muted mb-2">
+            Region selected:
+            <strong>{{ selected_region|title|cut:"_" }}</strong>
+          </p>
+        {% endif %}
+
+        <p class="text-muted mb-0">
+          We’re actively adding more meals for this region.
+        </p>
+      </div>
+    {% endif %}
+  {% endif %}
+
+</div>
+{% endblock %}
+

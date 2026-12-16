@@ -1,0 +1,184 @@
+{% extends "mealapp/base.html" %}
+{% load static %}
+
+{% block title %}Freda's Foodies | Intercontinental Meal Planner{% endblock %}
+
+{% block hero %}
+<section class="py-5 py-lg-6 bg-dark text-light">
+  <div class="container py-4 py-lg-5">
+    <div class="row align-items-center g-4">
+      <div class="col-12 col-lg-7">
+        <h1 class="display-5 fw-bold mb-3">
+          Plan delicious meals from around the world.
+        </h1>
+        <p class="lead mb-4">
+          Discover chicken, rice, pasta, soups, salads and authentic cuisines like Nigerian,
+          Italian and Chinese – all powered by Edamam recipes.
+        </p>
+
+        <!-- Quick search that goes straight to the recipes page -->
+        <form method="get" action="{% url 'recipe_list' %}" class="row g-2">
+          <div class="col-12 col-md-8">
+            <input
+              type="text"
+              name="q"
+              class="form-control form-control-lg"
+              placeholder="What are you craving today?"
+            >
+          </div>
+          <div class="col-12 col-md-4 d-grid">
+            <button type="submit" class="btn btn-warning btn-lg fw-semibold">
+              Explore Recipes
+            </button>
+          </div>
+        </form>
+
+        <p class="mt-3 mb-4 small text-muted">
+          Tip: you can search by ingredient (e.g. <em>chicken, rice</em>) or by cuisine (e.g. <em>Nigerian</em>).
+        </p>
+
+        <!-- Preferences / tailored recipes card (NO pop-up, just visible on page) -->
+        <div class="card bg-light text-dark border-0 shadow-sm">
+          <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+            <div>
+              <h6 class="mb-1">Want recipes tailored to your needs?</h6>
+              <p class="mb-2 small text-muted">
+                Set your goals, diet type and allergens so Freda's Foodies can suggest meals that fit you.
+              </p>
+            </div>
+
+            <div class="text-md-end">
+              {% if user.is_authenticated %}
+                <a href="{% url 'me' %}" class="btn btn-outline-dark btn-sm">
+                  Set / edit my preferences
+                </a>
+              {% else %}
+                <!-- Guest users: clicking this will redirect to login/register before /me -->
+                <a href="{% url 'login' %}?next={% url 'me' %}" class="btn btn-dark btn-sm mb-1">
+                  Login to set preferences
+                </a>
+                <br>
+                <a href="{% url 'register' %}?next={% url 'me' %}" class="btn btn-outline-dark btn-sm">
+                  Register for tailored meals
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5 d-none d-lg-block">
+        <div class="card bg-light text-dark shadow-lg border-0">
+          <div class="card-body p-4">
+            <h5 class="card-title mb-3">Popular categories</h5>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'recipe_list' %}?q=chicken" class="btn btn-sm btn-outline-dark rounded-pill">Chicken</a>
+              <a href="{% url 'recipe_list' %}?q=rice" class="btn btn-sm btn-outline-dark rounded-pill">Rice</a>
+              <a href="{% url 'recipe_list' %}?q=pasta" class="btn btn-sm btn-outline-dark rounded-pill">Pasta</a>
+              <a href="{% url 'recipe_list' %}?q=soup" class="btn btn-sm btn-outline-dark rounded-pill">Soup</a>
+              <a href="{% url 'recipe_list' %}?q=salad" class="btn btn-sm btn-outline-dark rounded-pill">Salad</a>
+              <a href="{% url 'recipe_list' %}?q=beef" class="btn btn-sm btn-outline-dark rounded-pill">Beef</a>
+              <a href="{% url 'recipe_list' %}?q=seafood" class="btn btn-sm btn-outline-dark rounded-pill">Seafood</a>
+              <a href="{% url 'recipe_list' %}?q=vegetarian" class="btn btn-sm btn-outline-dark rounded-pill">Vegetarian</a>
+              <a href="{% url 'recipe_list' %}?q=nigerian" class="btn btn-sm btn-outline-dark rounded-pill">Nigerian</a>
+              <a href="{% url 'recipe_list' %}?q=italian" class="btn btn-sm btn-outline-dark rounded-pill">Italian</a>
+              <a href="{% url 'recipe_list' %}?q=chinese" class="btn btn-sm btn-outline-dark rounded-pill">Chinese</a>
+            </div>
+            <p class="mt-3 mb-0 small text-muted">
+              Start with a category, then refine on the recipes page using filters.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Section: Latest recipes -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Latest recipes from Freda's Foodies</h2>
+    <a href="{% url 'recipe_list' %}" class="btn btn-sm btn-outline-primary">
+      View all recipes
+    </a>
+  </div>
+  <p class="text-muted mb-4">
+    Here are some of the most recently added meals from your Edamam-powered collection.
+  </p>
+
+  {% if recipes %}
+    <div class="row g-4">
+      {% for r in recipes %}
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        <div class="card h-100 shadow-sm border-0">
+          <a href="{{ r.get_absolute_url }}" class="text-decoration-none text-reset">
+            <img
+              src="{{ r.image_src }}"
+              class="card-img-top"
+              alt="{{ r.smart_title }}"
+              style="object-fit: cover; height: 190px;"
+            >
+          </a>
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-2">
+              <a href="{{ r.get_absolute_url }}" class="stretched-link text-decoration-none text-dark">
+                {{ r.smart_title }}
+              </a>
+            </h5>
+
+            <div class="mb-2 small text-muted">
+              {% if r.cuisine %}
+                <span class="badge text-bg-secondary">{{ r.cuisine.name }}</span>
+              {% elif r.source_name %}
+                <span class="badge text-bg-secondary">{{ r.source_name }}</span>
+              {% endif %}
+              {% if r.calories %}
+                <span class="ms-2">
+                  <i class="bi bi-fire"></i> {{ r.calories|floatformat:0 }} kcal
+                </span>
+              {% endif %}
+            </div>
+
+            {% if r.summary %}
+              <p class="card-text small flex-grow-1">
+                {{ r.summary|truncatechars:120 }}
+              </p>
+            {% elif r.ingredients_list %}
+              <p class="card-text small flex-grow-1 text-muted">
+                {{ r.ingredients_list|slice:":4"|join:", " }}{% if r.ingredients_list|length > 4 %}…{% endif %}
+              </p>
+            {% else %}
+              <p class="card-text small flex-grow-1 text-muted">
+                Recipe details will be added soon.
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <h3 class="mb-3">No recipes available yet</h3>
+      <p class="text-muted mb-3">
+        It looks like your collection is still empty. Try importing some recipes via the Edamam management command.
+      </p>
+      <a href="{% url 'recipe_list' %}" class="btn btn-primary">Go to recipes</a>
+    </div>
+  {% endif %}
+
+  <!-- CTA Row -->
+  <div class="mt-5 text-center">
+    <h3 class="h5 mb-2">Ready to dive deeper?</h3>
+    <p class="text-muted mb-3">
+      Use filters on the recipes page to match your dietary goals, allergens and cuisine preferences.
+    </p>
+    <a href="{% url 'recipe_list' %}" class="btn btn-outline-secondary">
+      Browse full catalogue
+    </a>
+  </div>
+</div>
+{% endblock %}

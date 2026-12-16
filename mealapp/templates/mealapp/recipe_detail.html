@@ -1,0 +1,364 @@
+{% extends "mealapp/base.html" %}
+{% load static %}
+
+{% block title %}{{ recipe.smart_title }} | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-4 bg-dark text-light border-bottom">
+  <div class="container py-4">
+    <h1 class="display-6 fw-bold mb-1">{{ recipe.smart_title }}</h1>
+    <p class="lead mb-0 text-muted">
+      {{ recipe.cuisine.name|default:"International" }}
+      {% if recipe.calories %} · approx. {{ recipe.calories }} kcal{% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="row g-4">
+    <!-- LEFT: Image + Actions -->
+    <div class="col-12 col-lg-5">
+      <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        {% if recipe.image_url %}
+          <img src="{{ recipe.image_url }}" class="w-100" alt="{{ recipe.smart_title }}" style="object-fit:cover; height:360px;">
+        {% elif recipe.cuisine %}
+          <img src="https://source.unsplash.com/featured/?{{ recipe.cuisine.name }}-food,meal"
+               class="w-100" alt="{{ recipe.cuisine.name }} food" style="object-fit:cover; height:360px;">
+        {% else %}
+          <img src="https://source.unsplash.com/featured/?food,meal"
+               class="w-100" alt="Food placeholder" style="object-fit:cover; height:360px;">
+        {% endif %}
+      </div>
+
+      <div class="mt-3">
+        {% include "mealapp/partials/_recipe_social.html" with recipe=recipe %}
+      </div>
+
+      
+      <div class="mt-2">
+        {% if request.user.is_authenticated %}
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <button type="button"
+                    id="btnLike"
+                    class="btn btn-sm btn-outline-danger rounded-pill"
+                    data-url="{% url 'toggle_like' recipe.id %}"
+                    data-liked="{% if liked %}1{% else %}0{% endif %}">
+              {% if liked %}UNLIKE{% else %}LIKE{% endif %}
+            </button>
+
+            <button type="button"
+                    id="btnSave"
+                    class="btn btn-sm btn-outline-secondary rounded-pill"
+                    data-url="{% url 'toggle_save' recipe.id %}"
+                    data-saved="{% if saved %}1{% else %}0{% endif %}">
+              {% if saved %}UNSAVE{% else %}SAVE{% endif %}
+            </button>
+
+            <span class="small text-muted ms-2">
+              ❤️ <span id="likeCount">{{ like_count }}</span>
+
+              
+            </span>
+          </div>
+
+          <div id="savePromptArea" class="mt-3"></div>
+        {% else %}
+          <div class="small text-muted mt-2">
+            <a href="{% url 'login' %}?next={{ request.path }}" class="text-decoration-none">Log in</a>
+            to like or save recipes.
+          </div>
+        {% endif %}
+      </div>
+
+      {% if has_user_allergen %}
+        <div class="alert alert-warning mt-3 rounded-4 mb-0">
+          <div class="fw-bold mb-1">⚠ Allergen alert</div>
+          <div class="small">
+            This recipe contains:
+            {% for a in user_allergen_matches %}
+              <span class="badge bg-warning-subtle text-dark border rounded-pill me-1">{{ a.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT: Details -->
+    <div class="col-12 col-lg-7">
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+
+          {% if recipe.summary %}
+            <p class="text-muted mb-3">{{ recipe.summary }}</p>
+          {% endif %}
+
+          <!-- Average rating  -->
+          <div class="d-flex align-items-center gap-2 mb-3">
+            {% if comments %}
+              {# quick average using template loop #}
+              {% with total=0 count=0 %}
+                {% for c in comments %}
+                  {% if c.rating %}
+                    {% widthratio total|add:c.rating 1 1 as total %}{# harmless hack not reliable #}
+                  {% endif %}
+                {% endfor %}
+              {% endwith %}
+            {% endif %}
+
+            {# show count of ratings #}
+            <span class="badge bg-dark-subtle text-dark border rounded-pill">
+              Ratings: {{ comments|length }}
+            </span>
+            <span class="small text-muted">(Average shown on Browse page)</span>
+          </div>
+
+          <hr class="my-4">
+
+          <h5 class="fw-bold mb-2">Ingredients</h5>
+          {% if recipe.ingredients_text %}
+            <p class="mb-4">{{ recipe.ingredients_text|linebreaksbr }}</p>
+          {% else %}
+            <p class="text-muted mb-4">No ingredients listed.</p>
+          {% endif %}
+
+          <h5 class="fw-bold mb-2">Instructions</h5>
+          {% if recipe.instructions_text %}
+            <p class="mb-0">{{ recipe.instructions_text|linebreaksbr }}</p>
+          {% else %}
+            <p class="text-muted mb-0">No instructions available.</p>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMENTS + RATING FORM -->
+  <div class="row mt-5">
+    <div class="col-12 col-lg-8">
+
+      <h4 class="fw-bold mb-3" id="comments">Comments & Ratings</h4>
+
+      {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'add_comment' recipe.id %}" class="card shadow-sm border-0 rounded-4 mb-4">
+          {% csrf_token %}
+          <div class="card-body p-4">
+
+            <h6 class="fw-bold mb-3">Leave a comment</h6>
+
+            {% if comment_form.non_field_errors %}
+              <div class="alert alert-danger">{{ comment_form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Rating (1–5)</label>
+              {{ comment_form.rating }}
+              {% if comment_form.rating.errors %}
+                <div class="text-danger small mt-1">{{ comment_form.rating.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Comment</label>
+              {{ comment_form.text }}
+              {% if comment_form.text.errors %}
+                <div class="text-danger small mt-1">{{ comment_form.text.errors }}</div>
+              {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Post</button>
+          </div>
+        </form>
+      {% else %}
+        <div class="alert alert-info rounded-4 mb-4">
+          <div class="fw-bold mb-1">Want to rate this recipe?</div>
+          <div class="small">
+            Please <a href="{% url 'login' %}?next={% url 'recipe_detail' recipe.id %}">log in</a> to leave a rating and comment.
+          </div>
+        </div>
+      {% endif %}
+
+      {% if comments %}
+        {% for c in comments %}
+          <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="fw-semibold">
+                  {{ c.user.username|default:"Anonymous" }}
+                </div>
+                <div class="small text-muted">
+                  {% if c.rating %}⭐ {{ c.rating }}/5{% endif %}
+                </div>
+              </div>
+              {% if c.text %}
+                <p class="mb-0 mt-2">{{ c.text }}</p>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted">No comments yet. Be the first to rate it 😄</p>
+      {% endif %}
+
+    </div>
+
+
+  </div>
+
+</div>
+
+<script>
+  // ---------- helpers ----------
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(";").shift();
+    return null;
+  }
+
+  async function postAjax(url, data = {}) {
+    const csrftoken = getCookie("csrftoken");
+    const form = new URLSearchParams();
+    for (const [k, v] of Object.entries(data)) form.append(k, v);
+
+    const res = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "X-CSRFToken": csrftoken,
+        "X-Requested-With": "XMLHttpRequest",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: form.toString(),
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      console.error("AJAX failed:", res.status, text);
+      throw new Error("AJAX failed");
+    }
+
+    return res.json();
+  }
+
+  // ---------- prompt UI ---------
+  function clearPrompt() {
+    const area = document.getElementById("savePromptArea");
+    if (area) area.innerHTML = "";
+  }
+
+  function renderLimitPrompt(title, image, headline, onReplace, onCancel) {
+    const area = document.getElementById("savePromptArea");
+    if (!area) return;
+
+    const imgHtml = image
+      ? `<img src="${image}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:10px;" class="me-2">`
+      : "";
+
+    area.innerHTML = `
+      <div class="alert alert-warning rounded-4 mb-0">
+        <div class="fw-bold mb-2">${headline}</div>
+        <div class="d-flex align-items-center mb-3">
+          ${imgHtml}
+          <div class="small">
+            Remove "<em>${title}</em>" to continue?
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-warning rounded-pill" id="btnReplace">REPLACE</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill" id="btnCancel">CANCEL</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("btnReplace").onclick = onReplace;
+    document.getElementById("btnCancel").onclick = onCancel;
+  }
+
+  // ---------- main ----------
+  document.addEventListener("DOMContentLoaded", () => {
+    const btnLike = document.getElementById("btnLike");
+    const btnSave = document.getElementById("btnSave");
+
+    // LIKE
+    if (btnLike) {
+      btnLike.addEventListener("click", async () => {
+        clearPrompt();
+        const url = btnLike.dataset.url;
+
+        const data = await postAjax(url);
+        if (!data?.status) return;
+
+        if (data.status === "limit") {
+          renderLimitPrompt(
+            data.oldest_title || "your oldest liked recipe",
+            data.oldest_image || "",
+            "Like limit reached.",
+            async () => {
+              const confirmed = await postAjax(url, { force: "true" });
+              if (confirmed?.status === "liked") {
+                btnLike.textContent = "UNLIKE";
+                btnLike.dataset.liked = "1";
+              }
+              clearPrompt();
+            },
+            clearPrompt
+          );
+          return;
+        }
+
+        if (data.status === "liked") {
+          btnLike.textContent = "UNLIKE";
+          btnLike.dataset.liked = "1";
+        } else if (data.status === "unliked") {
+          btnLike.textContent = "LIKE";
+          btnLike.dataset.liked = "0";
+        }
+      });
+    }
+
+    // SAVE
+    if (btnSave) {
+      btnSave.addEventListener("click", async () => {
+        clearPrompt();
+        const url = btnSave.dataset.url;
+
+        const data = await postAjax(url);
+        if (!data?.status) return;
+
+        if (data.status === "limit") {
+          renderLimitPrompt(
+            data.oldest_title || "your oldest saved recipe",
+            data.oldest_image || "",
+            "Saved list is full.",
+            async () => {
+              const confirmed = await postAjax(url, { force: "true" });
+              if (confirmed?.status === "saved") {
+                btnSave.textContent = "UNSAVE";
+                btnSave.dataset.saved = "1";
+              }
+              clearPrompt();
+            },
+            clearPrompt
+          );
+          return;
+        }
+
+        if (data.status === "saved") {
+          btnSave.textContent = "UNSAVE";
+          btnSave.dataset.saved = "1";
+        } else if (data.status === "unsaved") {
+          btnSave.textContent = "SAVE";
+          btnSave.dataset.saved = "0";
+        }
+      });
+    }
+  });
+</script>
+
+
+
+{% endblock %}

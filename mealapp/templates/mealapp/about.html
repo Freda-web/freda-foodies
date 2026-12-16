@@ -1,0 +1,58 @@
+{% extends "mealapp/base.html" %}
+{% block title %}About | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-4 text-center bg-dark text-light">
+  <div class="container py-4">
+    <h1 class="display-5 fw-bold">About Freda's Foodies</h1>
+    <p class="lead mb-0">
+      Elevating everyday meals with Michelin-grade elegance and global inspiration.
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row g-5 align-items-start">
+    <div class="col-lg-7">
+      <h2 class="fw-bold" style="color:#2C3E50;">Our Philosophy</h2>
+      <p class="text-muted">
+        Freda’s Foodies celebrates the art of cooking across continents — where craftsmanship meets culture. 
+        We curate recipes that balance flavour, nutrition, and accessibility, helping you plan meals that feel 
+        both refined and approachable. Whether you’re exploring new cuisines or staying true to classics, 
+        our goal is simple: make every plate worthy of a chef’s nod and a smile at the table.
+      </p>
+
+      <h3 class="fw-bold mt-4" style="color:#2C3E50;">What We Offer</h3>
+      <ul class="text-muted">
+        <li>Personalised meal discovery by cuisine, diet, and health goals</li>
+        <li>Allergy-aware filtering and clear nutritional highlights</li>
+        <li>Elegant, distraction-free design that honours great food</li>
+        <li>Step-by-step guidance and optional cooking videos</li>
+      </ul>
+
+      <p class="text-muted">
+        Built with care using modern web technologies, Freda’s Foodies blends thoughtful design with smart data 
+        to keep you inspired — from market basket to dinner service.
+      </p>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3">A Note from Freda</h5>
+          <p class="text-muted mb-0">
+            “Food should be joyful, inclusive, and full of character. This space is for curious cooks, busy students, 
+            and home chefs who care about both taste and wellbeing. Welcome to the table.”
+          </p>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="{% url 'recipes' %}" class="btn btn-gold rounded-pill px-4">Explore Recipes</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,377 @@
+{% extends "mealapp/base.html" %}
+{% load static %}
+
+{% block title %}Your profile | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-4 bg-dark text-light">
+  <div class="container">
+    <h1 class="h3 mb-1">
+      {% if request.user.first_name %}
+        {{ request.user.first_name }}’s profile
+      {% else %}
+        {{ request.user.username }}’s profile
+      {% endif %}
+    </h1>
+    <p class="text-secondary mb-0">
+      Your preferences, likes and weekly meal planning in one place.
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- Main column -->
+    <div class="col-lg-8">
+
+      {# ---------------- Preferences form / summary ---------------- #}
+      {% if editing %}
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-light">
+            <h2 class="h5 mb-0">Update your preferences</h2>
+          </div>
+
+          <div class="card-body">
+            <form method="post" novalidate>
+              {% csrf_token %}
+
+              <!-- Goal -->
+              <div class="mb-3">
+                {{ form.goal.label_tag }}
+                {{ form.goal }}
+                {% if form.goal.errors %}
+                  <div class="text-danger small">{{ form.goal.errors|striptags }}</div>
+                {% endif %}
+              </div>
+
+              <!-- Diet types -->
+              <div class="mb-3">
+                <label class="form-label">Diet types</label>
+                <div class="form-text mb-1">Tick all that apply.</div>
+                {{ form.diet_types }}
+                {% if form.diet_types.errors %}
+                  <div class="text-danger small">{{ form.diet_types.errors|striptags }}</div>
+                {% endif %}
+              </div>
+
+              <!-- Allergens -->
+              <div class="mb-3">
+                <label class="form-label">Allergens to avoid</label>
+                <div class="form-text mb-1">We’ll filter out recipes containing these.</div>
+                {{ form.allergens }}
+                {% if form.allergens.errors %}
+                  <div class="text-danger small">{{ form.allergens.errors|striptags }}</div>
+                {% endif %}
+              </div>
+
+              <!-- Region preference -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Regional focus</label>
+                {{ form.region_preference }}
+                <div class="form-text">This helps us bias recipes toward your preferred region.</div>
+              </div>
+
+              <!-- Health flags -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Health preferences</label>
+
+                <div class="form-check">
+                  {{ form.diabetic_friendly }}
+                  <label class="form-check-label" for="{{ form.diabetic_friendly.id_for_label }}">
+                    Diabetic-friendly meals
+                  </label>
+                </div>
+
+                <div class="form-check">
+                  {{ form.hypertensive_friendly }}
+                  <label class="form-check-label" for="{{ form.hypertensive_friendly.id_for_label }}">
+                    Hypertension-friendly meals
+                  </label>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <button type="submit" name="action" value="save_only"
+                        class="btn btn-dark rounded-pill">Save preferences</button>
+
+                <button type="submit" name="action" value="filter"
+                        class="btn btn-outline-dark rounded-pill">Save &amp; show meals for me</button>
+
+                <a href="{% url 'me' %}" class="btn btn-link text-muted ms-auto">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      {% else %}
+
+        <!-- ---------------- Current preferences summary ---------------- -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-light">
+            <h2 class="h5 mb-0">Your current preferences</h2>
+          </div>
+
+          <div class="card-body">
+            {% if has_prefs %}
+              <dl class="row mb-0">
+
+                <!-- Goal -->
+                <dt class="col-sm-4 text-muted">Goal</dt>
+                <dd class="col-sm-8">
+                  {% if profile.goal %}
+                    {{ profile.get_goal_display }}
+                  {% else %}
+                    <span class="text-muted">No specific goal selected</span>
+                  {% endif %}
+                </dd>
+
+                <!-- Diet types -->
+                <dt class="col-sm-4 text-muted">Diet types</dt>
+                <dd class="col-sm-8">
+                  {% with dts=profile.diet_types.all %}
+                    {% if dts %}
+                      {% for dt in dts %}
+                        <span class="badge bg-light text-dark border rounded-pill me-1 mb-1">
+                          {{ dt.name }}
+                        </span>
+                      {% endfor %}
+                    {% else %}
+                      <span class="text-muted">No diet types selected</span>
+                    {% endif %}
+                  {% endwith %}
+                </dd>
+
+                <!-- Allergens -->
+                <dt class="col-sm-4 text-muted">Allergens to avoid</dt>
+                <dd class="col-sm-8">
+                  {% with ags=profile.allergens.all %}
+                    {% if ags %}
+                      {% for ag in ags %}
+                        <span class="badge bg-warning-subtle text-dark border rounded-pill me-1 mb-1">
+                          {{ ag.name }}
+                        </span>
+                      {% endfor %}
+                    {% else %}
+                      <span class="text-muted">None selected</span>
+                    {% endif %}
+                  {% endwith %}
+                </dd>
+
+                <!-- Region -->
+                <dt class="col-sm-4 text-muted">Region</dt>
+                <dd class="col-sm-8">
+                  {% if profile.region_preference %}
+                    {{ profile.get_region_preference_display }}
+                  {% else %}
+                    <span class="text-muted">No regional preference set</span>
+                  {% endif %}
+                </dd>
+
+                <!-- Health preferences -->
+                <dt class="col-sm-4 text-muted">Health preferences</dt>
+                <dd class="col-sm-8">
+                  {% if profile.diabetic_friendly or profile.hypertensive_friendly %}
+                    {% if profile.diabetic_friendly %}
+                      <span class="badge bg-light text-dark border rounded-pill me-1 mb-1">
+                        Diabetic-friendly
+                      </span>
+                    {% endif %}
+                    {% if profile.hypertensive_friendly %}
+                      <span class="badge bg-light text-dark border rounded-pill me-1 mb-1">
+                        Hypertension-friendly
+                      </span>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted">None selected</span>
+                  {% endif %}
+                </dd>
+
+              </dl>
+
+            {% else %}
+              <p class="text-muted mb-0">
+                You haven’t set your preferences yet.
+              </p>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <a href="?edit=1" class="btn btn-outline-dark rounded-pill">
+                Update my preferences
+              </a>
+
+              {% if has_prefs %}
+              <a href="{{ filter_url }}" class="btn btn-dark rounded-pill">
+                Filter meals for me
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      {# ---------------- Recommended for you ---------------- #}
+      <section id="recommended">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 mb-0">Recommended for you</h2>
+          {% if has_likes_for_recs %}
+            <small class="text-muted">Based on your likes &amp; preferences</small>
+          {% else %}
+            <small class="text-muted">Like a recipe to unlock personalised suggestions</small>
+          {% endif %}
+        </div>
+
+        {% if not has_likes_for_recs %}
+          <p class="text-muted">
+            Start by liking at least one dish to unlock personalised suggestions.
+          </p>
+
+        {% else %}
+          {% if recs %}
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+              {% for r in recs %}
+                <div class="col">
+                  <div class="card h-100 shadow-sm border-0">
+                    <a href="{{ r.get_absolute_url }}" class="text-decoration-none text-dark">
+                      <img src="{{ r.image_src }}" class="card-img-top" loading="lazy" alt="{{ r.smart_title }}">
+                      <div class="card-body">
+                        <h3 class="h6 card-title mb-2">{{ r.smart_title }}</h3>
+
+                        {# 🔹 Likes row for recommended recipes #}
+                        <p class="small text-muted mb-2">
+                          {% with count=r.likes.count %}
+                            {% if count %}
+                              ❤️ {{ count }} like{{ count|pluralize }}
+                            {% else %}
+                              ❤️ Be the first to like this
+                            {% endif %}
+                          {% endwith %}
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-1 small">
+                          {% if r.cuisine %}
+                            <span class="badge bg-light text-dark border rounded-pill">
+                              {{ r.cuisine.name }}
+                            </span>
+                          {% endif %}
+                          {% if r.calories %}
+                            <span class="badge bg-light text-dark border rounded-pill">
+                              {{ r.calories }} kcal
+                            </span>
+                          {% endif %}
+                          {% if r.has_user_allergen %}
+                            <span class="badge bg-danger-subtle text-danger border rounded-pill">
+                              Contains your allergens
+                            </span>
+                          {% endif %}
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted">No recommendations yet — try liking more dishes.</p>
+          {% endif %}
+        {% endif %}
+      </section>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+
+      <!-- Liked recipes -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Liked recipes</span>
+          <small class="text-muted">Up to 4 items</small>
+        </div>
+        <div class="card-body">
+          {% if liked_recipes %}
+            <ul class="list-unstyled mb-0">
+              {% for r in liked_recipes %}
+                <li class="mb-2 d-flex align-items-start">
+                  <div class="flex-shrink-0 me-2" style="width:48px;height:48px;overflow:hidden;border-radius:0.5rem;">
+                    <a href="{{ r.get_absolute_url }}">
+                      <img src="{{ r.image_src }}" class="img-fluid" loading="lazy" alt="{{ r.smart_title }}">
+                    </a>
+                  </div>
+                  <div class="flex-grow-1">
+                    <a href="{{ r.get_absolute_url }}" class="text-decoration-none">
+                      <div class="small fw-semibold">{{ r.smart_title }}</div>
+                    </a>
+                    <div class="small text-muted">
+                      {% if r.cuisine %}{{ r.cuisine.name }}{% else %}International{% endif %}
+                      {% if r.has_user_allergen %}
+                        · <span class="text-danger">Contains your allergens</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted mb-0">You haven’t liked any recipes yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Saved recipes -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Saved for later</span>
+          <small class="text-muted">Up to 4 items</small>
+        </div>
+        <div class="card-body">
+          {% if saved_recipes %}
+            <ul class="list-unstyled mb-0">
+              {% for r in saved_recipes %}
+                <li class="mb-2">
+                  <a href="{{ r.get_absolute_url }}" class="text-decoration-none">
+                    <div class="small fw-semibold">{{ r.smart_title }}</div>
+                  </a>
+                  <div class="small text-muted">
+                    {% if r.cuisine %}{{ r.cuisine.name }}{% else %}International{% endif %}
+                    {% if r.has_user_allergen %}
+                      · <span class="text-danger">Contains your allergens</span>
+                    {% endif %}
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted mb-0">Save recipes to revisit later.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Weekly meal plan -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-light">
+          <span class="fw-semibold">Weekly meal plan</span>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small">
+            Generate a 7-day plan based on your preferences.
+          </p>
+
+          <form method="post" action="{% url 'weekly_plan' %}" class="mb-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-dark w-100 rounded-pill">
+              Generate / refresh this week’s plan
+            </button>
+          </form>
+
+          <a href="{% url 'weekly_plan' %}" class="btn btn-outline-dark w-100 rounded-pill">
+            View current plan
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

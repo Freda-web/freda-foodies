@@ -1,0 +1,29 @@
+signout
+
+
+
+{% extends "mealapp/base.html" %}
+
+{% block title %}Signed Out | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-5 text-center bg-dark text-light border-bottom">
+  <div class="container">
+    <h1 class="display-5 fw-bold">Signed out</h1>
+    <p class="lead text-muted">You’ve been logged out successfully.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 720px;">
+  <!-- Just a simple confirmation and a way back home -->
+  <div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-4 text-center">
+      <p class="mb-4">Thanks for stopping by. You can log in again anytime.</p>
+      <a href="{% url 'index' %}" class="btn btn-gold me-2">Go to Home</a>
+      <a href="{% url 'login' %}" class="btn btn-outline-secondary">Log in again</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

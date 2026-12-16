@@ -1,0 +1,97 @@
+{# mealapp/templates/mealapp/meal_plan.html #}
+{% extends "mealapp/base.html" %}
+
+{% block title %}Your Meal Plan | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-5 bg-dark text-light">
+  <div class="container">
+    <h1 class="display-5 fw-bold mb-2">Your {{ period|default:"weekly"|title }} Meal Plan</h1>
+    <p class="lead mb-0">
+      Planned for you based on your saved preferences, goals and safety settings.
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  {% if not plan %}
+    <div class="alert alert-info">
+      We couldn’t generate a plan yet. Please make sure you’ve set your preferences
+      (goal, diet types, allergens, health conditions).
+    </div>
+    <a href="{% url 'me' %}" class="btn btn-outline-dark">
+      Go to my profile
+    </a>
+  {% else %}
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div>
+        <h2 class="h5 mb-1">7-day plan (Breakfast · Lunch · Dinner · Snack)</h2>
+        <small class="text-muted">
+          All meals respect your allergens and nutrition goals as far as the data allows.
+        </small>
+      </div>
+      <div class="text-end">
+        <a href="{% url 'me' %}" class="btn btn-outline-secondary btn-sm">
+          Back to my profile
+        </a>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Breakfast</th>
+            <th scope="col">Lunch</th>
+            <th scope="col">Dinner</th>
+            <th scope="col">Snack</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for day in plan %}
+            <tr>
+              <th scope="row" style="white-space: nowrap;">
+                {{ day.date|date:"D j M" }}
+              </th>
+
+              {% for slot in day.meals %}
+                <td>
+                  {% if slot.recipe %}
+                    <a href="{{ slot.recipe.get_absolute_url }}"
+                       class="text-decoration-none fw-semibold d-block">
+                      {{ slot.recipe.smart_title }}
+                    </a>
+                    <div class="small text-muted">
+                      {% if slot.recipe.cuisine %}
+                        {{ slot.recipe.cuisine.name }}
+                      {% else %}
+                        International
+                      {% endif %}
+                      {% if slot.recipe.calories %}
+                        · approx. {{ slot.recipe.calories }} kcal
+                      {% endif %}
+                    </div>
+                  {% else %}
+                    <span class="text-muted small">
+                      No suitable recipe found for this slot.
+                    </span>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="text-muted small mt-3">
+      This is a preview only. You can still adjust your plan manually by adding or
+      replacing meals from individual recipe pages.
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

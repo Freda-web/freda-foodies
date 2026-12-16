@@ -1,0 +1,85 @@
+{% extends "mealapp/base.html" %}
+{% block title %}Login | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-4 text-center bg-dark text-light">
+  <div class="container py-4">
+    <h1 class="display-6 fw-bold">Welcome Back to Freda’s Foodies</h1>
+    <p class="lead mb-0">Sign in to continue your culinary journey.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height:70vh;">
+  <div class="card shadow-lg border-0 rounded-4 p-4" style="max-width:420px; width:100%;">
+    <h3 class="text-center mb-4 fw-bold" style="color:#2C3E50;">Login</h3>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if next %}
+        <input type="hidden" name="{{ redirect_field_name|default:'next' }}" value="{{ next }}">
+      {% endif %}
+
+      <!-- Email or Username -->
+      <div class="mb-3">
+        <label for="id_username" class="form-label fw-semibold">Email or Username</label>
+        <input
+          type="text"
+          name="username"
+          id="id_username"
+          class="form-control rounded-pill{% if form and form.username.errors %} is-invalid{% endif %}"
+          placeholder="Enter email or username"
+          value="{% if form %}{{ form.username.value|default_if_none:'' }}{% endif %}"
+          autocomplete="username"
+          required
+          autofocus
+        />
+        {% if form and form.username.errors %}
+          <div class="invalid-feedback">
+            {{ form.username.errors|striptags }}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3">
+        <label for="id_password" class="form-label fw-semibold">Password</label>
+        <input
+          type="password"
+          name="password"
+          id="id_password"
+          class="form-control rounded-pill{% if form and form.password.errors %} is-invalid{% endif %}"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        />
+        {% if form and form.password.errors %}
+          <div class="invalid-feedback">
+            {{ form.password.errors|striptags }}
+          </div>
+        {% endif %}
+      </div>
+
+      {% if form and form.non_field_errors %}
+        <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <!-- Buttons -->
+      <div class="d-grid mt-3">
+        <button type="submit" class="btn btn-gold rounded-pill py-2">Login</button>
+      </div>
+
+      <div class="text-center mt-3">
+        <a href="{% url 'password_reset' %}" class="text-decoration-none small" style="color:#D4AF37;">Forgot Password?</a>
+      </div>
+    </form>
+
+    <p class="text-center text-muted mt-4 mb-0">
+      Don’t have an account?
+      <a href="{% url 'register' %}" class="text-decoration-none" style="color:#D4AF37;">Register here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

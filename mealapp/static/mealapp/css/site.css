@@ -1,0 +1,408 @@
+
+
+html, body {
+  height: 100%;
+}
+
+body {
+  /* System font stack for clean UI on Windows/Mac */
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "San Francisco", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Soft warm off-white background */
+  background: #f8f5f0;
+  color: #333333;
+}
+
+/* Softer text tones (Bootstrap also uses .text-muted a lot) */
+p,
+small,
+.text-muted {
+  color: #6c757d;
+}
+
+h1, h2, h3, h4, h5 {
+  letter-spacing: 0.02em;
+}
+
+/* Links (warm coral accent) */
+a {
+  color: #e07a5f;
+  text-decoration: none;
+  transition: color 0.18s ease, text-decoration 0.18s ease;
+}
+
+a:hover {
+  color: #c45f46;
+  text-decoration: underline;
+}
+
+
+/* =========================
+   2) Navbar
+   ========================= */
+
+.navbar {
+  /* Light navbar with subtle separation */
+  background: #ffffff !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.navbar-brand {
+  /* Slightly “premium” brand feel */
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #314e52 !important; /* deep desaturated green */
+}
+
+/* Optional accent span inside brand name */
+.navbar .navbar-brand span.logo-accent {
+  color: #e07a5f;
+}
+
+.nav-link {
+  color: #495057 !important;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding-inline: 0.9rem !important;
+  position: relative;
+}
+
+.nav-link:hover {
+  color: #e07a5f !important;
+}
+
+/* Navbar buttons: pill style by default */
+.navbar .btn {
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+
+/* =========================
+   3) Hero & Section Backgrounds
+   ========================= */
+
+/* Light section gradient (landing content blocks etc.) */
+section.py-5.bg-light {
+  background: linear-gradient(
+    135deg,
+    #fefcf8 0%,
+    #f8f1e7 50%,
+    #fdf7f3 100%
+  ) !important;
+  color: #343a40;
+}
+
+/*
+  Hero sections that *use* Bootstrap’s bg-dark class:
+  We keep the class but visually “lighten” it for the airy theme.
+*/
+section.py-5.text-center.bg-dark {
+  background: linear-gradient(
+    135deg,
+    #fefcf9 0%,
+    #f4eee6 50%,
+    #f9f4ec 100%
+  ) !important;
+  color: #343a40 !important;
+}
+
+/* Optional bottom banner / separator section */
+section.border-top.bg-white {
+  background: #ffffff !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Hero headings: no shadow in this theme */
+.display-5,
+.display-6 {
+  text-shadow: none;
+}
+
+
+/* =========================
+   4) Cards (recipe + general)
+   ========================= */
+
+.card {
+  background: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.03);
+
+  /* Soft lift */
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+
+  transition:
+    transform 0.18s ease-out,
+    box-shadow 0.18s ease-out,
+    border-color 0.18s ease-out;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.08);
+  border-color: rgba(224, 122, 95, 0.25);
+}
+
+.card-img-top {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+  object-fit: cover;
+}
+
+/* Titles in cards */
+.card .card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #343a40;
+}
+
+.card-body {
+  padding: 0.9rem 1rem 1.1rem;
+}
+
+
+/* =========================
+   5) Buttons
+   ========================= */
+
+.btn {
+  /* Pill buttons across the site */
+  border-radius: 999px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.08s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Primary button = coral */
+.btn-primary {
+  background-color: #e07a5f;
+  border-color: #e07a5f;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(224, 122, 95, 0.35);
+}
+
+.btn-primary:hover {
+  background-color: #c45f46;
+  border-color: #c45f46;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(196, 95, 70, 0.45);
+}
+
+/* Neutral outline (View Details / Clear, etc.) */
+.btn-outline-secondary {
+  border-color: #ced4da;
+  color: #495057;
+  background-color: #ffffff;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #f1f3f5;
+  border-color: #adb5bd;
+  color: #343a40;
+}
+
+/* Outline primary in coral */
+.btn-outline-primary {
+  border-color: #e07a5f;
+  color: #e07a5f;
+  background-color: transparent;
+}
+
+.btn-outline-primary:hover {
+  background-color: rgba(224, 122, 95, 0.08);
+  border-color: #e07a5f;
+  color: #c45f46;
+}
+
+/* danger outline (used for like/unlike etc.) */
+.btn-outline-danger {
+  border-color: #f28482;
+  color: #e66a6a;
+  background-color: transparent;
+}
+
+.btn-outline-danger:hover {
+  background-color: #ffe5e7;
+  color: #b04141;
+  border-color: #e66a6a;
+}
+
+
+/* =========================
+   6) Forms & Inputs
+   ========================= */
+
+.form-control,
+.form-select {
+  background-color: #ffffff;
+  border-radius: 999px;
+  border: 1px solid #ced4da;
+  color: #343a40;
+  padding-inline: 1rem;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #e07a5f;
+  box-shadow: 0 0 0 0.15rem rgba(224, 122, 95, 0.25);
+  background-color: #ffffff;
+  color: #212529;
+}
+
+.form-text {
+  color: #6c757d !important;
+}
+
+/* Checkbox labels (diet types / allergens / conditions) */
+.form-check-label {
+  color: #495057;
+}
+
+/* Error text */
+.text-danger.small {
+  color: #c0392b !important;
+}
+
+
+/* =========================
+   7) Alerts / Toast Messages
+   ========================= */
+
+.alert {
+  border-radius: 0.75rem;
+  border-width: 1px;
+  border-style: solid;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.alert-success {
+  background-color: #e9f7ef;
+  border-color: #c3e6cb;
+  color: #155724;
+}
+
+.alert-info {
+  background-color: #e8f4fd;
+  border-color: #b6d4fe;
+  color: #084298;
+}
+
+.alert-warning {
+  background-color: #fff7e6;
+  border-color: #ffe8a1;
+  color: #856404;
+}
+
+.alert-danger {
+  background-color: #fbe9eb;
+  border-color: #f5c6cb;
+  color: #721c24;
+}
+
+
+/* =========================
+   8) Bottom Banner (“tailored meals”)
+   ========================= */
+
+section.border-top.bg-white h5 {
+  color: #343a40;
+  font-weight: 600;
+}
+
+section.border-top.bg-white p {
+  color: #6c757d;
+}
+
+
+/* =========================
+   9) Recipe Detail Page Helpers
+   ========================= */
+
+
+.pre-line {
+  white-space: pre-line;
+}
+
+/* Keep list groups clean and subtle */
+.list-group-item {
+  border-color: rgba(0, 0, 0, 0.05);
+}
+
+
+/* =========================
+   10) Footer
+   ========================= */
+
+footer.bg-dark.text-light {
+  /* Visually light footer, despite the Bootstrap class name */
+  background-color: #ffffff !important;
+  color: #6c757d !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+footer span {
+  color: #868e96;
+}
+
+
+/* =========================
+   11) Scrollbar (desktop only)
+   ========================= */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f3f5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ced4da;
+  border-radius: 999px;
+}
+
+
+/* =========================
+   12) Small page-load animation
+   ========================= */
+
+.container,
+.container-fluid {
+  animation: ff-fade-in 0.3s ease-out;
+}
+
+@keyframes ff-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

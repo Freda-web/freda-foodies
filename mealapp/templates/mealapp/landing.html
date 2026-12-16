@@ -1,0 +1,129 @@
+{% extends "mealapp/base.html" %}
+{% load static %}
+{% block title %}Welcome | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-4 text-center bg-dark text-light">
+  <div class="container py-4">
+    <h1 class="display-5 fw-bold mb-2">Healthy Eating, Made Effortless.</h1>
+
+    <p class="text-muted mb-4" style="font-size:1.1rem;">
+      Discover simple, wholesome meals tailored to your taste, lifestyle, and goals.
+    </p>
+
+    <div class="d-flex justify-content-center gap-3">
+
+      <a href="{% url 'register' %}" 
+         class="btn rounded-pill px-4 fw-bold"
+         style="background-color:#F7D774; color:#1a1a1a; border:none;">
+          Register
+      </a>
+
+      <a href="{% url 'recipes' %}" 
+         class="btn btn-outline-light rounded-pill px-4">
+        Explore Meals
+      </a>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+
+{# ---------------- MAIN CONTENT ---------------- #}
+{% block content %}
+<section class="pt-4 pb-5 bg-light">
+  <div class="container">
+
+    <div class="text-center mb-4">
+      <h2 class="fw-bold" style="color:#2C3E50;">Your Daily Inspiration</h2>
+      <p class="text-muted mb-0" style="max-width:650px; margin:auto;">
+        Hand-picked favourite recipes to spark your next delicious moment.
+        Whether you're eating clean, cooking quick, or exploring new cuisines... we’ve got something for you!
+      </p>
+    </div>
+
+    {# --------- Featured recipes (3 only) --------- #}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="h6 fw-bold mb-0" style="color:#2C3E50;">Featured Recipes</h3>
+      <a href="{% url 'recipes' %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+        View All
+      </a>
+    </div>
+
+    {% if recipes %}
+      <div class="row g-4">
+
+        {% for recipe in recipes|slice:":3" %}
+          <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+
+              {# Recipe Image: prefers uploaded file, then external URL, else placeholder #}
+              {% if recipe.image_file %}
+                <img src="{{ recipe.image_file.url }}"
+                     class="card-img-top rounded-top-4"
+                     alt="{{ recipe.smart_title }}">
+              {% elif recipe.image_url %}
+                <img src="{{ recipe.image_url }}"
+                     class="card-img-top rounded-top-4"
+                     alt="{{ recipe.smart_title }}">
+              {% else %}
+                <img src="{% static 'mealapp/img/placeholder_recipe.jpg' %}"
+                     class="card-img-top rounded-top-4"
+                     alt="{{ recipe.smart_title }}">
+              {% endif %}
+
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title fw-bold mb-2">{{ recipe.smart_title }}</h5>
+
+                <p class="text-muted small mb-2">
+                  {% if recipe.summary %}
+                    {{ recipe.summary|truncatewords:16 }}
+                  {% else %}
+                    ---
+                  {% endif %}
+                </p>
+
+                {# Likes + review count (no star rating) #}
+                {% with count=recipe.likes.count comment_count=recipe.comments.count %}
+                  <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+                    {% if count %}
+                      <span>❤️ {{ count }} like{{ count|pluralize }}</span>
+                    {% else %}
+                      <span>❤️ Be the first to like this</span>
+                    {% endif %}
+
+                    {% if comment_count %}
+                      <span>
+                        {{ comment_count }} review{{ comment_count|pluralize }}
+                      </span>
+                    {% endif %}
+                  </div>
+                {% endwith %}
+
+                {# Short quoted review – landing page only #}
+                {% with review=recipe.comments.all.0 %}
+                  {% if review %}
+                    <p class="small fst-italic text-muted mb-2">
+                      “{{ review.text|truncatewords:10 }}”
+                      — {{ review.user.username|default:"Guest" }}
+                    </p>
+                  {% endif %}
+                {% endwith %}
+
+                <a href="{{ recipe.get_absolute_url }}"
+                   class="btn btn-gold btn-sm rounded-pill mt-auto">
+                  View Recipe
+                </a>
+              </div>
+
+            </div>
+          </div>
+        {% endfor %}
+
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

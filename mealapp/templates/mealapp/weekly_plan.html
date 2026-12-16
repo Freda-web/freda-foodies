@@ -1,0 +1,87 @@
+{% extends "mealapp/base.html" %}
+
+{% block title %}Weekly meal plan | Freda's Foodies{% endblock %}
+
+{% block hero %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <h1 class="h3 mb-1">This week’s meal plan</h1>
+    <p class="text-muted mb-0">
+      Week starting {{ week_start|date:"l j F Y" }} (breakfast, lunch, dinner and a snack each day).
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div class="mb-2">
+      <p class="mb-1 text-muted small">
+        This plan is based on your saved preferences (goals, allergens, etc.).
+      </p>
+    </div>
+    <form method="post" class="mb-2">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-dark rounded-pill">
+        Generate / refresh this week’s plan
+      </button>
+    </form>
+  </div>
+
+  {% if not has_plan %}
+    <div class="alert alert-info">
+      Nothing planned for this week yet — click
+      <strong>Generate / refresh this week’s plan</strong> to build a 7-day schedule.
+    </div>
+  {% endif %}
+
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr>
+          <th style="width: 16%;">Date</th>
+          <th>Breakfast</th>
+          <th>Lunch</th>
+          <th>Dinner</th>
+          <th>Snack</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for day in days %}
+          <tr>
+            <td class="fw-semibold">
+              {{ day.date|date:"D j M" }}
+            </td>
+            {% for entry in day.meals %}
+              {% with item=entry.item %}
+                <td>
+                  {% if item and item.recipe %}
+                    <a href="{{ item.recipe.get_absolute_url }}" class="text-decoration-none">
+                      {{ item.recipe.smart_title }}
+                    </a>
+                    {% if item.recipe.has_user_allergen %}
+                      <div class="small text-danger">
+                        Contains your allergens
+                      </div>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted small">No match</span>
+                  {% endif %}
+                </td>
+              {% endwith %}
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-3">
+    <a href="{% url 'me' %}" class="btn btn-outline-secondary rounded-pill">
+      Back to profile
+    </a>
+  </div>
+</div>
+{% endblock %}
