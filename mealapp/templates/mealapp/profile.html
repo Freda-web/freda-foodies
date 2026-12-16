@@ -348,25 +348,18 @@
         </div>
       </div>
 
-      <!-- Weekly meal plan -->
+            <!-- Weekly meal plan -->
       <div class="card shadow-sm">
         <div class="card-header bg-light">
           <span class="fw-semibold">Weekly meal plan</span>
         </div>
         <div class="card-body">
           <p class="text-muted small">
-            Generate a 7-day plan based on your preferences.
+            View your 7-day plan, or generate one if you don't have it yet.
           </p>
 
-          <form method="post" action="{% url 'weekly_plan' %}" class="mb-2">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-dark w-100 rounded-pill">
-              Generate / refresh this week’s plan
-            </button>
-          </form>
-
-          <a href="{% url 'weekly_plan' %}" class="btn btn-outline-dark w-100 rounded-pill">
-            View current plan
+          <a href="{% url 'weekly_plan' %}" class="btn btn-dark w-100 rounded-pill">
+            Open my weekly plan
           </a>
         </div>
       </div>

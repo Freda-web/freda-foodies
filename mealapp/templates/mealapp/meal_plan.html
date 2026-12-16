@@ -3,95 +3,121 @@
 
 {% block title %}Your Meal Plan | Freda's Foodies{% endblock %}
 
+{% block extra_head %}
+<style>
+  .plan-hero { background: linear-gradient(135deg, #1f1f1f 0%, #3a3a3a 100%); }
+  .day-card { border: 0; border-radius: 1rem; overflow: hidden; }
+  .day-card.is-today { box-shadow: 0 0 0 2px #198754, 0 .5rem 1.25rem rgba(25,135,84,.18); }
+  .day-head { background: #f1f3f5; }
+  .day-card.is-today .day-head { background: #198754; color: #fff; }
+  .day-card.is-today .day-head small { color: rgba(255,255,255,.8) !important; }
+  .meal-row { padding: .75rem 1rem; border-top: 1px solid #eef0f2; }
+  .meal-row:first-child { border-top: 0; }
+  .meal-tag {
+    display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .05em;
+    text-transform: uppercase; padding: .15rem .55rem; border-radius: 999px; margin-bottom: .25rem;
+  }
+  .tag-breakfast { background: #fff3cd; color: #7a5b00; }
+  .tag-lunch     { background: #d1e7dd; color: #0f5132; }
+  .tag-dinner    { background: #cfe2ff; color: #084298; }
+  .tag-snack     { background: #f8d7da; color: #842029; }
+  .meal-title { color: #212529; font-weight: 600; line-height: 1.3; }
+  .meal-title:hover { color: #198754; }
+  .meal-meta { font-size: .8rem; color: #6c757d; }
+</style>
+{% endblock %}
+
 {% block hero %}
-<section class="py-5 bg-dark text-light">
+<section class="plan-hero text-light py-5">
   <div class="container">
-    <h1 class="display-5 fw-bold mb-2">Your {{ period|default:"weekly"|title }} Meal Plan</h1>
-    <p class="lead mb-0">
-      Planned for you based on your saved preferences, goals and safety settings.
-    </p>
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+      <div>
+        <h1 class="display-6 fw-bold mb-2">
+          {% if week == "next" %}Next week's meal plan{% else %}Your weekly meal plan{% endif %}
+        </h1>
+        <p class="mb-2 text-light opacity-75">Week of {{ monday|date:"l j F" }}</p>
+        <p class="lead mb-0 text-light opacity-75">
+          Breakfast, lunch, dinner and a snack for every day, built around your
+          preferences, goals and allergens.
+        </p>
+      </div>
+      {% if plan %}
+        <form method="post" action="{% url 'weekly_plan' %}"
+              onsubmit="return confirm('This replaces your current plan for this week with a new one. Continue?');">
+          {% csrf_token %}
+          <input type="hidden" name="week" value="{{ week }}">
+          <button type="submit" class="btn btn-light rounded-pill px-4 fw-semibold">
+            Regenerate plan
+          </button>
+        </form>
+      {% endif %}
+    </div>
   </div>
 </section>
 {% endblock %}
 
 {% block content %}
+{% now "Y-m-d" as today_str %}
 <div class="container py-4">
 
-  {% if not plan %}
-    <div class="alert alert-info">
-      We couldn’t generate a plan yet. Please make sure you’ve set your preferences
-      (goal, diet types, allergens, health conditions).
-    </div>
-    <a href="{% url 'me' %}" class="btn btn-outline-dark">
-      Go to my profile
-    </a>
-  {% else %}
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-      <div>
-        <h2 class="h5 mb-1">7-day plan (Breakfast · Lunch · Dinner · Snack)</h2>
-        <small class="text-muted">
-          All meals respect your allergens and nutrition goals as far as the data allows.
-        </small>
-      </div>
-      <div class="text-end">
-        <a href="{% url 'me' %}" class="btn btn-outline-secondary btn-sm">
-          Back to my profile
-        </a>
-      </div>
-    </div>
-
-    <div class="table-responsive">
-      <table class="table table-hover align-middle">
-        <thead class="table-light">
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Breakfast</th>
-            <th scope="col">Lunch</th>
-            <th scope="col">Dinner</th>
-            <th scope="col">Snack</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for day in plan %}
-            <tr>
-              <th scope="row" style="white-space: nowrap;">
-                {{ day.date|date:"D j M" }}
-              </th>
-
-              {% for slot in day.meals %}
-                <td>
-                  {% if slot.recipe %}
-                    <a href="{{ slot.recipe.get_absolute_url }}"
-                       class="text-decoration-none fw-semibold d-block">
-                      {{ slot.recipe.smart_title }}
-                    </a>
-                    <div class="small text-muted">
-                      {% if slot.recipe.cuisine %}
-                        {{ slot.recipe.cuisine.name }}
-                      {% else %}
-                        International
-                      {% endif %}
-                      {% if slot.recipe.calories %}
-                        · approx. {{ slot.recipe.calories }} kcal
-                      {% endif %}
-                    </div>
-                  {% else %}
-                    <span class="text-muted small">
-                      No suitable recipe found for this slot.
-                    </span>
-                  {% endif %}
-                </td>
-              {% endfor %}
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-
-    <p class="text-muted small mt-3">
-      This is a preview only. You can still adjust your plan manually by adding or
-      replacing meals from individual recipe pages.
-    </p>
+  {% if can_plan_next or has_next_plan %}
+    <ul class="nav nav-pills mb-3">
+      <li class="nav-item">
+        <a class="nav-link {% if week != 'next' %}active bg-dark{% else %}text-dark{% endif %}"
+           href="{% url 'weekly_plan' %}">This week</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if week == 'next' %}active bg-dark{% else %}text-dark{% endif %}"
+           href="{% url 'weekly_plan' %}?week=next">Next week</a>
+      </li>
+    </ul>
   {% endif %}
-</div>
-{% endblock %}
+
+  {% if not plan %}
+    <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+      <h2 class="h4 mb-2">
+        {% if week == "next" %}No plan for next week yet{% else %}No plan for this week yet{% endif %}
+      </h2>
+      <p class="text-muted mb-4">
+        Generate a 7-day plan from your saved preferences. Make sure your goal,
+        diet types and allergens are set on your profile first.
+      </p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <form method="post" action="{% url 'weekly_plan' %}">
+          {% csrf_token %}
+          <input type="hidden" name="week" value="{{ week }}">
+          <button type="submit" class="btn btn-dark rounded-pill px-4">Generate my plan</button>
+        </form>
+        <a href="{% url 'me' %}" class="btn btn-outline-dark rounded-pill px-4">Go to my profile</a>
+      </div>
+    </div>
+  {% else %}
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <small class="text-muted">
+        Meals respect your allergens and nutrition goals as far as the recipe data allows.
+      </small>
+      <a href="{% url 'me' %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+        Back to my profile
+      </a>
+    </div>
+
+    <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-xl-3">
+      {% for day in plan %}
+        <div class="col">
+          <div class="card day-card shadow-sm h-100 {% if day.date|date:'Y-m-d' == today_str %}is-today{% endif %}">
+            <div class="day-head px-3 py-2 d-flex justify-content-between align-items-center">
+              <span class="fw-bold">{{ day.date|date:"l" }}</span>
+              <small class="text-muted">
+                {% if day.date|date:'Y-m-d' == today_str %}Today · {% endif %}{{ day.date|date:"j M" }}
+              </small>
+            </div>
+
+            {% for slot in day.meals %}
+              <div class="meal-row">
+                <span class="meal-tag tag-{{ slot.meal_type }}">{{ slot.meal_type }}</span>
+                {% if slot.recipe %}
+                  <a href="{{ slot.recipe.get_absolute_url }}"
+                     class="meal-title text-decoration-none d-block">
+                    {{ slot.recipe.smart_title }}
+                  </a>

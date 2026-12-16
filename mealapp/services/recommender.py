@@ -603,3 +603,102 @@ def user_recommendations(user, k: int = 12, cf_weight: float = 0.7, cb_weight: f
     ordered = [by_id[rid] for rid in ranked_ids if rid in by_id]
 
     return ordered[:k]
+
+# ------------------------------------------------------------
+# Safe recipe pool for the weekly meal planner
+# ------------------------------------------------------------
+
+_PLAN_MEAT = [
+    "beef", "pork", "bacon", "sausage", "ham", "lamb", "veal", "turkey",
+    "chicken", "duck", "mince", "steak", "prosciutto",
+]
+_PLAN_FISH = [
+    "fish", "salmon", "tuna", "cod", "trout", "prawns", "shrimp", "crab",
+    "mussels", "sardines", "anchovies",
+]
+_PLAN_DAIRY_EGG = [
+    "milk", "cheese", "butter", "yogurt", "yoghurt", "cream", "parmesan",
+    "mozzarella", "egg", "eggs", "mayonnaise",
+]
+
+
+def base_queryset_for_user(user):
+    """
+    Recipes that are safe for this user, based on their saved profile.
+    Used by the weekly meal planner (services/plan.py).
+
+    Applies: allergens, goal, region, diet types and health flags.
+    Same rules as the recipe list's "Filter meals for me" mode.
+    If the user has no profile yet, every recipe is returned.
+    """
+    qs = Recipe.objects.all()
+
+    profile = (
+        UserProfile.objects.filter(user=user)
+        .prefetch_related("diet_types", "allergens")
+        .first()
+    )
+    if not profile:
+        return qs
+
+    # Allergens (exclude by id)
+    allergen_ids = list(profile.allergens.values_list("id", flat=True))
+    if allergen_ids:
+        qs = qs.exclude(allergens__in=allergen_ids)
+
+    # Goal
+    goal = (profile.goal or "").strip()
+    if goal == "low_carb":
+        qs = qs.filter(carbs_g__isnull=False, carbs_g__lte=30)
+    elif goal == "high_protein":
+        qs = qs.filter(protein_g__isnull=False, protein_g__gte=25)
+    elif goal == "weight_loss":
+        qs = qs.filter(calories__isnull=False, calories__lte=500)
+    elif goal == "weight_gain":
+        qs = qs.filter(calories__isnull=False, calories__gte=600)
+    elif goal == "balanced":
+        qs = qs.filter(calories__isnull=False, calories__gte=400, calories__lte=700)
+
+    # Region
+    region = (profile.region_preference or "").strip()
+    if region:
+        qs = qs.filter(cuisine__region=region)
+
+    # Diet types
+    diets = set()
+    for name in profile.diet_types.values_list("name", flat=True):
+        key = (name or "").strip().lower().replace("-", " ")
+        if key in ("keto", "low carb"):
+            diets.add("keto")
+        elif key == "dairy free":
+            diets.add("dairy_free")
+        elif key == "gluten free":
+            diets.add("gluten_free")
+        elif key in ("vegan", "vegetarian", "pescatarian"):
+            diets.add(key)
+
+    if "keto" in diets:
+        qs = qs.filter(carbs_g__isnull=False, carbs_g__lte=20)
+    if "vegan" in diets:
+        for w in _PLAN_MEAT + _PLAN_FISH + _PLAN_DAIRY_EGG:
+            qs = qs.exclude(ingredients_text__icontains=w)
+    if "vegetarian" in diets:
+        for w in _PLAN_MEAT + _PLAN_FISH:
+            qs = qs.exclude(ingredients_text__icontains=w)
+    if "pescatarian" in diets:
+        for w in _PLAN_MEAT:
+            qs = qs.exclude(ingredients_text__icontains=w)
+    if "dairy_free" in diets:
+        for w in _PLAN_DAIRY_EGG:
+            qs = qs.exclude(ingredients_text__icontains=w)
+    if "gluten_free" in diets:
+        for w in ["wheat", "barley", "rye", "pasta", "breadcrumbs", "flour"]:
+            qs = qs.exclude(ingredients_text__icontains=w)
+
+    # Health flags
+    if profile.diabetic_friendly:
+        qs = qs.filter(carbs_g__isnull=False, carbs_g__lte=40)
+    if profile.hypertensive_friendly:
+        qs = qs.filter(sodium_mg__isnull=False, sodium_mg__lte=600)
+
+    return qs

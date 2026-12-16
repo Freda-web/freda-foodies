@@ -9,7 +9,7 @@ A Django web application that helps people discover recipes from around the worl
 - **Recipe discovery:** browse, search and filter recipes by cuisine and ingredients (for example `?q=chicken, rice`).
 - **Recipe pages:** like, save and comment on recipes.
 - **Recommended for you:** a hybrid recommender (see below) suggests recipes based on what a user and similar users have liked.
-- **Meal planning:** preview a plan, apply it, and view the current weekly plan.
+- **Weekly meal plan:** generate a 7-day plan (breakfast, lunch, dinner, snack) from your saved preferences and allergens, regenerate it with a confirmation step, and plan next week from Friday.
 - **Allergen and health tagging:** management commands tag recipes with the UK 14 allergens and as diabetic- or hypertensive-friendly.
 
 ## How the recommender works

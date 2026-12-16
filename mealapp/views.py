@@ -33,6 +33,7 @@ from .models import (
     UserProfile,
 )
 from .services.recommender import similar_recipes, user_recommendations
+from .services.plan import generate_and_save_weekly_plan
 
 
 # ---------------------------------------------------------------------
@@ -1170,11 +1171,62 @@ def plan_apply(request):
 @login_required
 def plan_view_current(request):
     """
-    TEMP: placeholder for viewing the weekly meal plan.
+    GET: show the saved plan for "this" week (default) or "next" week (?week=next).
+    POST: generate or regenerate that week's plan.
+    Next week's plan can be created from Friday onwards.
     """
-    messages.info(request, "Weekly meal plans are temporarily disabled.")
-    return redirect("profile")
+    today = date.today()
+    this_monday = today - timedelta(days=today.weekday())
+    can_plan_next = today.weekday() >= 4  # Fri, Sat, Sun
 
+    week = request.POST.get("week") or request.GET.get("week") or "this"
+    if week != "next":
+        week = "this"
+    monday = this_monday + timedelta(days=7) if week == "next" else this_monday
+
+    has_next_plan = MealPlan.objects.filter(
+        user=request.user, start_date=this_monday + timedelta(days=7)
+    ).exists()
+
+    # Next week is only available from Friday, or if it already exists
+    if week == "next" and not (can_plan_next or has_next_plan):
+        messages.info(request, "You can plan next week from Friday.")
+        return redirect("weekly_plan")
+
+    if request.method == "POST":
+        generate_and_save_weekly_plan(request.user, start_date=monday)
+        messages.success(request, "Your plan has been generated.")
+        url = reverse("weekly_plan")
+        return redirect(f"{url}?week=next" if week == "next" else url)
+
+    meal_plan = MealPlan.objects.filter(user=request.user, start_date=monday).first()
+    plan = []
+    if meal_plan:
+        items = meal_plan.items.select_related("recipe", "recipe__cuisine")
+        by_slot = {(i.date, i.meal_type): i.recipe for i in items}
+        for offset in range(7):
+            d = monday + timedelta(days=offset)
+            plan.append(
+                {
+                    "date": d,
+                    "meals": [
+                        {"meal_type": mt, "recipe": by_slot.get((d, mt))}
+                        for mt in ("breakfast", "lunch", "dinner", "snack")
+                    ],
+                }
+            )
+
+    return render(
+        request,
+        "mealapp/meal_plan.html",
+        {
+            "plan": plan,
+            "week": week,
+            "monday": monday,
+            "can_plan_next": can_plan_next,
+            "has_next_plan": has_next_plan,
+        },
+    )
 
 @login_required
 def plan_generate_current(request):
