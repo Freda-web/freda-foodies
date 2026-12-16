@@ -121,3 +121,23 @@
                      class="meal-title text-decoration-none d-block">
                     {{ slot.recipe.smart_title }}
                   </a>
+                  <div class="meal-meta">
+                    {% if slot.recipe.cuisine %}{{ slot.recipe.cuisine.name }}{% else %}International{% endif %}
+                    {% if slot.recipe.calories %}· {{ slot.recipe.calories }} kcal{% endif %}
+                  </div>
+                {% else %}
+                  <div class="meal-meta fst-italic">No suitable recipe found for this slot.</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <p class="text-muted small mt-4 mb-0">
+      Your plan stays the same until you choose to regenerate it.
+    </p>
+  {% endif %}
+</div>
+{% endblock %}
